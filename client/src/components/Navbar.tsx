@@ -22,6 +22,9 @@ function Navbar() {
             <Link to="/dashboard" className="text-sm text-slate-600 hover:text-cyan-600">
               {user.username}
             </Link>
+            <Link to="/account" className="text-sm font-medium text-slate-600 hover:text-cyan-600">
+              Account
+            </Link>
             <button
               onClick={handleLogout}
               className="text-sm font-medium text-slate-600 hover:text-cyan-600"

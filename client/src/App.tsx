@@ -5,6 +5,7 @@ import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
 import Evaluate from './pages/Evaluate'
 import InterviewPrep from './pages/InterviewPrep'
+import Account from './pages/Account'
 import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
@@ -34,6 +35,14 @@ function App() {
         element={
           <ProtectedRoute>
             <InterviewPrep />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/account"
+        element={
+          <ProtectedRoute>
+            <Account />
           </ProtectedRoute>
         }
       />

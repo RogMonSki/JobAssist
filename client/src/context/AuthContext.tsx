@@ -35,8 +35,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
+  async function setRemindersEnabled(enabled: boolean) {
+    const updatedUser = await apiRequest<User>('/api/account', {
+      method: 'PATCH',
+      body: JSON.stringify({ remindersEnabled: enabled }),
+    })
+    setUser(updatedUser)
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, logout, setRemindersEnabled }}>
       {children}
     </AuthContext.Provider>
   )

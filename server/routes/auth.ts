@@ -7,6 +7,7 @@ import type { Response } from 'express'
 import pool from '../db.js'
 import config from '../config.js'
 import requireAuth from '../middleware/requireAuth.js'
+import { USER_COLUMNS, toPublicUser, type UserRow } from '../users.js'
 
 const router = express.Router()
 
@@ -20,23 +21,6 @@ const authLimiter = rateLimit({
 
 const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/
 
-interface UserRow {
-  id: number
-  email: string
-  username: string
-  first_name: string
-  last_name: string
-  password_hash: string
-}
-
-interface PublicUser {
-  id: number
-  email: string
-  username: string
-  firstName: string
-  lastName: string
-}
-
 function signToken(userId: number): string {
   return jwt.sign({ userId }, config.jwtSecret, { expiresIn: '7d' })
 }
@@ -48,16 +32,6 @@ function setAuthCookie(res: Response, token: string): void {
     secure: config.isProd,
     maxAge: 7 * 24 * 60 * 60 * 1000,
   })
-}
-
-function toPublicUser(row: UserRow): PublicUser {
-  return {
-    id: row.id,
-    email: row.email,
-    username: row.username,
-    firstName: row.first_name,
-    lastName: row.last_name,
-  }
 }
 
 router.post('/signup', authLimiter, async (req, res) => {
@@ -87,7 +61,7 @@ router.post('/signup', authLimiter, async (req, res) => {
     const result = await pool.query<UserRow>(
       `INSERT INTO users (email, username, first_name, last_name, password_hash)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, email, username, first_name, last_name`,
+       RETURNING ${USER_COLUMNS}`,
       [email, username, firstName.trim(), lastName.trim(), passwordHash]
     )
 
@@ -117,8 +91,8 @@ router.post('/login', authLimiter, async (req, res) => {
   }
 
   try {
-    const result = await pool.query<UserRow>(
-      `SELECT id, email, username, first_name, last_name, password_hash
+    const result = await pool.query<UserRow & { password_hash: string }>(
+      `SELECT ${USER_COLUMNS}, password_hash
        FROM users
        WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($1)`,
       [identifier]
@@ -151,7 +125,7 @@ router.post('/logout', (req, res) => {
 router.get('/me', requireAuth, async (req, res) => {
   try {
     const result = await pool.query<UserRow>(
-      'SELECT id, email, username, first_name, last_name FROM users WHERE id = $1',
+      `SELECT ${USER_COLUMNS} FROM users WHERE id = $1`,
       [req.userId]
     )
     const user = result.rows[0]

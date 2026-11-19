@@ -7,6 +7,7 @@ export interface AuthContextValue {
   signup: (fields: SignupFields) => Promise<void>
   login: (identifier: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  setRemindersEnabled: (enabled: boolean) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

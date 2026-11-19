@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 0hJh17M2nOjwdsj3VCdUOiRzCasvXZ8arEBUCirt7mhrCNlYqoZTQVVfCU6xc4a
+\restrict YxnfCNXbvE85wgh9hgLWwmiEatXiYLND7fezUqcp7pJTTGlkB5Rap3Aj2UWn9ZF
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -244,6 +244,7 @@ CREATE TABLE public.status_history (
     application_id integer NOT NULL,
     status text NOT NULL,
     changed_at timestamp with time zone DEFAULT now() NOT NULL,
+    reminder_sent_at timestamp with time zone,
     CONSTRAINT status_history_status_values CHECK ((status = ANY (ARRAY['saved'::text, 'applied'::text, 'interview'::text, 'offer'::text, 'rejected'::text])))
 );
 
@@ -280,6 +281,7 @@ CREATE TABLE public.users (
     last_name text NOT NULL,
     password_hash text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
+    reminders_enabled boolean DEFAULT true NOT NULL,
     CONSTRAINT username_shape CHECK ((username ~ '^[A-Za-z0-9_]{3,30}$'::text))
 );
 
@@ -595,5 +597,5 @@ ALTER TABLE ONLY public.status_history
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 0hJh17M2nOjwdsj3VCdUOiRzCasvXZ8arEBUCirt7mhrCNlYqoZTQVVfCU6xc4a
+\unrestrict YxnfCNXbvE85wgh9hgLWwmiEatXiYLND7fezUqcp7pJTTGlkB5Rap3Aj2UWn9ZF
 

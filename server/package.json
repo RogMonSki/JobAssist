@@ -15,7 +15,8 @@
     "schema:dump": "tsx scripts/dumpSchema.ts",
     "seed": "tsx scripts/seed.ts",
     "db:reset": "tsx scripts/resetDb.ts && npm run migrate && npm run seed",
-    "skills:rebuild": "tsx scripts/rebuildSkills.ts"
+    "skills:rebuild": "tsx scripts/rebuildSkills.ts",
+    "reminders:run": "tsx scripts/sendReminders.ts"
   },
   "keywords": [],
   "author": "",
@@ -31,7 +32,9 @@
     "jsonwebtoken": "^9.0.3",
     "mammoth": "^1.13.0",
     "multer": "^2.4.0",
+    "node-cron": "^4.6.0",
     "node-pg-migrate": "^9.0.0",
+    "nodemailer": "^10.6.0",
     "pg": "^8.23.0",
     "unpdf": "^1.8.1"
   },
@@ -43,6 +46,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^26.6.2",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
