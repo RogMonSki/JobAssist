@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar'
 import SkillGapTable from '../components/SkillGapTable'
 import EvaluationResult from '../components/EvaluationResult'
 import EvaluationHistory from '../components/EvaluationHistory'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { apiRequest } from '../api'
 import { evidenceLabel, formatDateTime } from '../format'
 import type { Cv, Evaluation, SkillGap } from '../types'
@@ -37,6 +38,7 @@ function Evaluate() {
   const [evaluating, setEvaluating] = useState(false)
   const [evaluateError, setEvaluateError] = useState<string | null>(null)
   const [result, setResult] = useState<Evaluation | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<Evaluation | null>(null)
 
   useEffect(() => {
     Promise.all([apiRequest<Cv[]>('/api/cvs'), apiRequest<Evaluation[]>('/api/evaluations')])
@@ -104,6 +106,13 @@ function Evaluate() {
   function handleEvaluateAnother() {
     setResult(null)
     setEvaluateError(null)
+  }
+
+  async function handleDelete(item: Evaluation) {
+    await apiRequest(`/api/evaluations/${item.id}`, { method: 'DELETE' })
+    setHistory((current) => current.filter((evaluation) => evaluation.id !== item.id))
+    setResult((current) => (current?.id === item.id ? null : current))
+    setPendingDelete(null)
   }
 
   return (
@@ -200,10 +209,24 @@ function Evaluate() {
               </section>
             )}
 
-            <EvaluationHistory items={history} />
+            <EvaluationHistory items={history} onDelete={setPendingDelete} />
           </>
         )}
       </main>
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Delete evaluation?"
+          message={
+            <>
+              The evaluation of <span className="font-semibold">{pendingDelete.cvFileName}</span> from{' '}
+              {formatDateTime(pendingDelete.createdAt)} will be permanently deleted.
+            </>
+          }
+          onConfirm={() => handleDelete(pendingDelete)}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   )
 }

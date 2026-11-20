@@ -7,6 +7,8 @@ export interface User {
   remindersEnabled: boolean
 }
 
+export type AccountUpdate = Partial<Pick<User, 'firstName' | 'lastName' | 'username' | 'remindersEnabled'>>
+
 export interface SignupFields {
   email: string
   username: string

@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
+import AccountDetails from '../components/AccountDetails'
+import PasswordForm from '../components/PasswordForm'
 import { useAuth } from '../context/useAuth'
 
 function Account() {
-  const { user, setRemindersEnabled } = useAuth()
+  const { user, updateAccount } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -17,7 +19,7 @@ function Account() {
     setSaving(true)
     setError(null)
     try {
-      await setRemindersEnabled(!enabled)
+      await updateAccount({ remindersEnabled: !enabled })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save your settings')
     } finally {
@@ -35,18 +37,9 @@ function Account() {
         </Link>
         <h1 className="text-3xl font-bold">Account</h1>
 
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <dl className="grid grid-cols-[8rem_1fr] gap-y-2 text-sm">
-            <dt className="text-slate-500">Name</dt>
-            <dd className="text-slate-900">
-              {user.firstName} {user.lastName}
-            </dd>
-            <dt className="text-slate-500">Username</dt>
-            <dd className="text-slate-900">{user.username}</dd>
-            <dt className="text-slate-500">Email</dt>
-            <dd className="text-slate-900">{user.email}</dd>
-          </dl>
-        </section>
+        <AccountDetails user={user} />
+
+        <PasswordForm username={user.username} />
 
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-center justify-between gap-6">

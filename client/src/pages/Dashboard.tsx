@@ -2,6 +2,7 @@ import { Fragment, lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Modal from '../components/Modal'
+import ConfirmDialog from '../components/ConfirmDialog'
 import ApplicationForm from '../components/ApplicationForm'
 import StatusSelect from '../components/StatusSelect'
 import JobDescriptionPanel from '../components/JobDescriptionPanel'
@@ -20,6 +21,7 @@ function Dashboard() {
   const [editing, setEditing] = useState<Application | 'new' | null>(null)
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [prepCount, setPrepCount] = useState(0)
+  const [pendingDelete, setPendingDelete] = useState<Application | null>(null)
 
   useEffect(() => {
     apiRequest<Application[]>('/api/applications')
@@ -56,16 +58,10 @@ function Dashboard() {
   }
 
   async function handleDelete(application: Application) {
-    if (!window.confirm(`Delete "${application.title}" at ${application.company}?`)) {
-      return
-    }
-    try {
-      await apiRequest(`/api/applications/${application.id}`, { method: 'DELETE' })
-      setApplications((current) => current.filter((a) => a.id !== application.id))
-      setExpandedId((current) => (current === application.id ? null : current))
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not delete application')
-    }
+    await apiRequest(`/api/applications/${application.id}`, { method: 'DELETE' })
+    setApplications((current) => current.filter((a) => a.id !== application.id))
+    setExpandedId((current) => (current === application.id ? null : current))
+    setPendingDelete(null)
   }
 
   return (
@@ -156,7 +152,7 @@ function Dashboard() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleDelete(application)}
+                              onClick={() => setPendingDelete(application)}
                               className="font-medium text-red-200 hover:underline"
                             >
                               Delete
@@ -199,6 +195,22 @@ function Dashboard() {
             onSaved={handleSaved}
           />
         </Modal>
+      )}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Delete application?"
+          message={
+            <>
+              <span className="font-semibold">
+                {pendingDelete.title} at {pendingDelete.company}
+              </span>{' '}
+              and its job description and status history will be permanently deleted.
+            </>
+          }
+          onConfirm={() => handleDelete(pendingDelete)}
+          onCancel={() => setPendingDelete(null)}
+        />
       )}
     </div>
   )

@@ -1,38 +1,29 @@
 import express from 'express'
 import bcrypt from 'bcrypt'
-import jwt from 'jsonwebtoken'
 import rateLimit from 'express-rate-limit'
 import { DatabaseError } from 'pg'
-import type { Response } from 'express'
 import pool from '../db.js'
-import config from '../config.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { USER_COLUMNS, toPublicUser, type UserRow } from '../users.js'
+import { setAuthCookie, signToken } from '../session.js'
+import {
+  BCRYPT_COST,
+  MAX_NAME_LENGTH,
+  USERNAME_PATTERN,
+  USERNAME_RULES,
+  USER_COLUMNS,
+  parseName,
+  passwordProblem,
+  toPublicUser,
+  type UserRow,
+} from '../users.js'
 
 const router = express.Router()
-
-const BCRYPT_COST = 12
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   message: { message: 'Too many attempts. Try again later.' },
 })
-
-const USERNAME_PATTERN = /^[A-Za-z0-9_]{3,30}$/
-
-function signToken(userId: number): string {
-  return jwt.sign({ userId }, config.jwtSecret, { expiresIn: '7d' })
-}
-
-function setAuthCookie(res: Response, token: string): void {
-  res.cookie('token', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: config.isProd,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-  })
-}
 
 router.post('/signup', authLimiter, async (req, res) => {
   const { email, username, firstName, lastName, password } = req.body || {}
@@ -41,32 +32,36 @@ router.post('/signup', authLimiter, async (req, res) => {
     return res.status(400).json({ message: 'A valid email is required' })
   }
   if (typeof username !== 'string' || !USERNAME_PATTERN.test(username)) {
-    return res.status(400).json({
-      message: 'Username must be 3-30 characters: letters, numbers, underscores only',
-    })
+    return res.status(400).json({ message: USERNAME_RULES })
   }
-  if (typeof firstName !== 'string' || firstName.trim() === '') {
-    return res.status(400).json({ message: 'First name is required' })
+  const first = parseName(firstName)
+  if (first === null) {
+    return res.status(400).json({ message: `First name is required (max ${MAX_NAME_LENGTH} characters)` })
   }
-  if (typeof lastName !== 'string' || lastName.trim() === '') {
-    return res.status(400).json({ message: 'Last name is required' })
+  const last = parseName(lastName)
+  if (last === null) {
+    return res.status(400).json({ message: `Last name is required (max ${MAX_NAME_LENGTH} characters)` })
   }
-  if (typeof password !== 'string' || password.length < 8) {
-    return res.status(400).json({ message: 'Password must be at least 8 characters' })
+  if (typeof password !== 'string') {
+    return res.status(400).json({ message: 'Password is required' })
+  }
+  const problem = passwordProblem(password)
+  if (problem) {
+    return res.status(400).json({ message: problem })
   }
 
   try {
     const passwordHash = await bcrypt.hash(password, BCRYPT_COST)
 
-    const result = await pool.query<UserRow>(
+    const result = await pool.query<UserRow & { token_version: number }>(
       `INSERT INTO users (email, username, first_name, last_name, password_hash)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING ${USER_COLUMNS}`,
-      [email, username, firstName.trim(), lastName.trim(), passwordHash]
+       RETURNING ${USER_COLUMNS}, token_version`,
+      [email, username, first, last, passwordHash]
     )
 
     const user = result.rows[0]
-    setAuthCookie(res, signToken(user.id))
+    setAuthCookie(res, signToken(user.id, user.token_version))
     res.status(201).json(toPublicUser(user))
   } catch (err) {
     if (err instanceof DatabaseError && err.code === '23505') {
@@ -91,8 +86,8 @@ router.post('/login', authLimiter, async (req, res) => {
   }
 
   try {
-    const result = await pool.query<UserRow & { password_hash: string }>(
-      `SELECT ${USER_COLUMNS}, password_hash
+    const result = await pool.query<UserRow & { password_hash: string; token_version: number }>(
+      `SELECT ${USER_COLUMNS}, password_hash, token_version
        FROM users
        WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($1)`,
       [identifier]
@@ -109,7 +104,7 @@ router.post('/login', authLimiter, async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' })
     }
 
-    setAuthCookie(res, signToken(user.id))
+    setAuthCookie(res, signToken(user.id, user.token_version))
     res.json(toPublicUser(user))
   } catch (err) {
     console.error(err)

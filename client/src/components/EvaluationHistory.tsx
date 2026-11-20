@@ -5,9 +5,10 @@ import SkillGapTable from './SkillGapTable'
 
 interface EvaluationHistoryProps {
   items: Evaluation[]
+  onDelete: (item: Evaluation) => void
 }
 
-function EvaluationHistory({ items }: EvaluationHistoryProps) {
+function EvaluationHistory({ items, onDelete }: EvaluationHistoryProps) {
   return (
     <details className="rounded-xl border border-slate-200 bg-white shadow-sm">
       <summary className="cursor-pointer px-6 py-4 font-semibold text-slate-900">
@@ -25,9 +26,19 @@ function EvaluationHistory({ items }: EvaluationHistoryProps) {
                   {item.cvFileName}
                   {item.cvId === null && <span className="ml-1 font-normal text-slate-500">(deleted)</span>}
                 </h3>
-                <p className="text-xs text-slate-500">
-                  {formatDateTime(item.createdAt)} · {evidenceLabel(item.tier, item.applicationCount)}
-                </p>
+                <div className="flex items-baseline gap-3">
+                  <p className="text-xs text-slate-500">
+                    {formatDateTime(item.createdAt)} · {evidenceLabel(item.tier, item.applicationCount)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onDelete(item)}
+                    aria-label={`Delete evaluation of ${item.cvFileName} from ${formatDateTime(item.createdAt)}`}
+                    className="text-sm font-medium text-red-700 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
 
               <div className="mt-3">

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict YxnfCNXbvE85wgh9hgLWwmiEatXiYLND7fezUqcp7pJTTGlkB5Rap3Aj2UWn9ZF
+\restrict MBJtZ9n0699CftHBvAnnESm72xc6hSbW76sdIvNYgnzoMJs6BfBtpTRHMspPHTC
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -282,6 +282,7 @@ CREATE TABLE public.users (
     password_hash text NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     reminders_enabled boolean DEFAULT true NOT NULL,
+    token_version integer DEFAULT 0 NOT NULL,
     CONSTRAINT username_shape CHECK ((username ~ '^[A-Za-z0-9_]{3,30}$'::text))
 );
 
@@ -597,5 +598,5 @@ ALTER TABLE ONLY public.status_history
 -- PostgreSQL database dump complete
 --
 
-\unrestrict YxnfCNXbvE85wgh9hgLWwmiEatXiYLND7fezUqcp7pJTTGlkB5Rap3Aj2UWn9ZF
+\unrestrict MBJtZ9n0699CftHBvAnnESm72xc6hSbW76sdIvNYgnzoMJs6BfBtpTRHMspPHTC
 

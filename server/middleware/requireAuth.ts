@@ -1,25 +1,41 @@
-import jwt from 'jsonwebtoken'
 import type { RequestHandler } from 'express'
-import config from '../config.js'
+import pool from '../db.js'
+import { verifyToken, type SessionPayload } from '../session.js'
 
-const requireAuth: RequestHandler = (req, res, next) => {
-  const token = req.cookies.token
+const requireAuth: RequestHandler = async (req, res, next) => {
+  const token: unknown = req.cookies.token
 
-  if (!token) {
+  if (typeof token !== 'string' || token === '') {
     res.status(401).json({ message: 'Not logged in' })
     return
   }
 
+  let session: SessionPayload
   try {
-    const payload = jwt.verify(token, config.jwtSecret)
-    if (typeof payload === 'string' || typeof payload.userId !== 'number') {
-      throw new Error('Malformed token payload')
-    }
-    req.userId = payload.userId
-    next()
+    session = verifyToken(token)
   } catch {
     res.status(401).json({ message: 'Invalid or expired session' })
+    return
   }
+
+  try {
+    const result = await pool.query<{ token_version: number }>(
+      'SELECT token_version FROM users WHERE id = $1',
+      [session.userId]
+    )
+    const user = result.rows[0]
+    if (!user || user.token_version !== session.tokenVersion) {
+      res.status(401).json({ message: 'Invalid or expired session' })
+      return
+    }
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ message: 'Could not check session' })
+    return
+  }
+
+  req.userId = session.userId
+  next()
 }
 
 export default requireAuth

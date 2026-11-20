@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
 import { prepareForInterview, type InterviewGuidance } from '../llm.js'
-import { parseIdValue } from './params.js'
+import { parseId, parseIdValue } from './params.js'
 
 const router = express.Router()
 router.use(requireAuth)
@@ -132,6 +132,24 @@ router.post('/', prepLimiter, async (req, res) => {
   } catch (err) {
     console.error(err)
     res.status(500).json({ message: 'Could not generate interview prep' })
+  }
+})
+
+router.delete('/:id', async (req, res) => {
+  const id = parseId(req.params.id)
+  if (id === null) {
+    return res.status(404).json({ message: 'Interview prep not found' })
+  }
+
+  try {
+    const result = await pool.query('DELETE FROM interview_preps WHERE id = $1 AND user_id = $2', [id, req.userId])
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: 'Interview prep not found' })
+    }
+    res.status(204).end()
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ message: 'Could not delete interview prep' })
   }
 })
 

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import PrepGuidance from '../components/PrepGuidance'
 import PrepHistory from '../components/PrepHistory'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { apiRequest } from '../api'
 import { formatDateTime } from '../format'
 import type { Application, InterviewPrep as InterviewPrepEntry } from '../types'
@@ -16,6 +17,7 @@ function InterviewPrep() {
   const [generating, setGenerating] = useState(false)
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [result, setResult] = useState<InterviewPrepEntry | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<InterviewPrepEntry | null>(null)
 
   useEffect(() => {
     Promise.all([
@@ -57,6 +59,13 @@ function InterviewPrep() {
   function handlePrepareAnother() {
     setResult(null)
     setGenerateError(null)
+  }
+
+  async function handleDelete(item: InterviewPrepEntry) {
+    await apiRequest(`/api/interview-preps/${item.id}`, { method: 'DELETE' })
+    setHistory((current) => current.filter((prep) => prep.id !== item.id))
+    setResult((current) => (current?.id === item.id ? null : current))
+    setPendingDelete(null)
   }
 
   return (
@@ -152,10 +161,27 @@ function InterviewPrep() {
               </section>
             )}
 
-            <PrepHistory items={history} />
+            <PrepHistory items={history} onDelete={setPendingDelete} />
           </>
         )}
       </main>
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Delete interview prep?"
+          message={
+            <>
+              The guidance for{' '}
+              <span className="font-semibold">
+                {pendingDelete.jobTitle} — {pendingDelete.company}
+              </span>{' '}
+              from {formatDateTime(pendingDelete.createdAt)} will be permanently deleted.
+            </>
+          }
+          onConfirm={() => handleDelete(pendingDelete)}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   )
 }

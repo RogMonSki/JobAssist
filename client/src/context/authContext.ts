@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import type { User, SignupFields } from '../types'
+import type { AccountUpdate, User, SignupFields } from '../types'
 
 export interface AuthContextValue {
   user: User | null
@@ -7,7 +7,7 @@ export interface AuthContextValue {
   signup: (fields: SignupFields) => Promise<void>
   login: (identifier: string, password: string) => Promise<void>
   logout: () => Promise<void>
-  setRemindersEnabled: (enabled: boolean) => Promise<void>
+  updateAccount: (fields: AccountUpdate) => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

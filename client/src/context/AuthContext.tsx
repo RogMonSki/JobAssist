@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { AuthContext } from './authContext'
 import { apiRequest } from '../api'
-import type { User, SignupFields } from '../types'
+import type { AccountUpdate, User, SignupFields } from '../types'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -35,16 +35,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
-  async function setRemindersEnabled(enabled: boolean) {
+  async function updateAccount(fields: AccountUpdate) {
     const updatedUser = await apiRequest<User>('/api/account', {
       method: 'PATCH',
-      body: JSON.stringify({ remindersEnabled: enabled }),
+      body: JSON.stringify(fields),
     })
     setUser(updatedUser)
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout, setRemindersEnabled }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, logout, updateAccount }}>
       {children}
     </AuthContext.Provider>
   )
