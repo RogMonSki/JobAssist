@@ -7,6 +7,7 @@ export interface AuthContextValue {
   signup: (fields: SignupFields) => Promise<void>
   login: (identifier: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  signOutEverywhere: () => Promise<void>
   updateAccount: (fields: AccountUpdate) => Promise<void>
 }
 

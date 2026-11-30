@@ -35,6 +35,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
+  async function signOutEverywhere() {
+    await apiRequest('/api/account/sign-out-everywhere', { method: 'POST' })
+    setUser(null)
+  }
+
   async function updateAccount(fields: AccountUpdate) {
     const updatedUser = await apiRequest<User>('/api/account', {
       method: 'PATCH',
@@ -44,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, signup, login, logout, updateAccount }}>
+    <AuthContext.Provider value={{ user, loading, signup, login, logout, signOutEverywhere, updateAccount }}>
       {children}
     </AuthContext.Provider>
   )

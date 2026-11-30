@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit'
 import { DatabaseError } from 'pg'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { setAuthCookie, signToken } from '../session.js'
+import { clearAuthCookie, setAuthCookie, signToken } from '../session.js'
 import {
   BCRYPT_COST,
   USER_COLUMNS,
@@ -121,6 +121,22 @@ router.post('/password', passwordLimiter, async (req, res) => {
   } catch (err) {
     console.error(err)
     res.status(500).json({ message: 'Could not change password' })
+  }
+})
+
+router.post('/sign-out-everywhere', async (req, res) => {
+  try {
+    const result = await pool.query('UPDATE users SET token_version = token_version + 1 WHERE id = $1', [
+      req.userId,
+    ])
+    if (result.rowCount === 0) {
+      return res.status(401).json({ message: 'Not logged in' })
+    }
+    clearAuthCookie(res)
+    res.status(204).end()
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ message: 'Could not sign out everywhere' })
   }
 })
 

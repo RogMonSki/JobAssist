@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import AccountDetails from '../components/AccountDetails'
 import PasswordForm from '../components/PasswordForm'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { useAuth } from '../context/useAuth'
 
 function Account() {
-  const { user, updateAccount } = useAuth()
+  const { user, updateAccount, signOutEverywhere } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false)
 
   if (!user) {
     return null
@@ -76,7 +78,33 @@ function Account() {
           </div>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         </section>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Sessions</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            You stay signed in on each device until you go about a week without using it. Signing out everywhere ends every
+            session, including this one.
+          </p>
+          <button
+            type="button"
+            onClick={() => setConfirmingSignOut(true)}
+            className="mt-4 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+          >
+            Sign out everywhere
+          </button>
+        </section>
       </main>
+
+      {confirmingSignOut && (
+        <ConfirmDialog
+          title="Sign out everywhere?"
+          message="You'll be signed out on every device, including this one, and will need to log in again."
+          confirmLabel="Sign out everywhere"
+          pendingLabel="Signing out..."
+          onConfirm={signOutEverywhere}
+          onCancel={() => setConfirmingSignOut(false)}
+        />
+      )}
     </div>
   )
 }

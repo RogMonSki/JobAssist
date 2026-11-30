@@ -4,7 +4,7 @@ import rateLimit from 'express-rate-limit'
 import { DatabaseError } from 'pg'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { setAuthCookie, signToken } from '../session.js'
+import { clearAuthCookie, setAuthCookie, signToken } from '../session.js'
 import {
   BCRYPT_COST,
   MAX_NAME_LENGTH,
@@ -113,7 +113,7 @@ router.post('/login', authLimiter, async (req, res) => {
 })
 
 router.post('/logout', (req, res) => {
-  res.clearCookie('token')
+  clearAuthCookie(res)
   res.status(204).end()
 })
 

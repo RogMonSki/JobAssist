@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express'
 import pool from '../db.js'
-import { verifyToken, type SessionPayload } from '../session.js'
+import { setAuthCookie, shouldRenew, signToken, verifyToken, type SessionPayload } from '../session.js'
 
 const requireAuth: RequestHandler = async (req, res, next) => {
   const token: unknown = req.cookies.token
@@ -32,6 +32,10 @@ const requireAuth: RequestHandler = async (req, res, next) => {
     console.error(err)
     res.status(500).json({ message: 'Could not check session' })
     return
+  }
+
+  if (shouldRenew(session.issuedAt)) {
+    setAuthCookie(res, signToken(session.userId, session.tokenVersion))
   }
 
   req.userId = session.userId
