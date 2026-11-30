@@ -91,47 +91,49 @@ function CvBar() {
       <div className="flex items-center gap-4">
         <h2 className="shrink-0 font-semibold text-slate-900">Your CVs</h2>
 
-        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1">
+        <div className="flex min-w-0 gap-2 overflow-x-auto py-1">
           {loading ? (
             <p className="text-sm text-slate-500">Loading CVs...</p>
-          ) : cvs.length === 0 ? (
-            <p className="text-sm text-slate-500">No CVs uploaded yet.</p>
           ) : (
-            cvs.map((cv) => (
-              <button
-                key={cv.id}
-                type="button"
-                onClick={() => setSelectedId(cv.id)}
-                title={cv.fileName}
-                className="shrink-0 rounded-lg border border-teal-600/30 bg-white px-3 py-1.5 text-left shadow-sm hover:border-teal-600"
-              >
-                <span className="flex items-center gap-1 text-sm font-medium text-slate-900">
-                  <span className="max-w-48 truncate">{cv.fileName}</span>
-                  {cv.textExtractionStatus === 'failed' && (
-                    <span role="img" aria-label="Text could not be read" className="text-amber-600">
-                      ⚠
-                    </span>
-                  )}
-                  {cv.isPrimary && (
-                    <span role="img" aria-label="Primary CV" className="text-amber-500">
-                      ★
-                    </span>
-                  )}
-                </span>
-                <span className="block text-xs text-slate-500">{formatDate(cv.uploadedAt)}</span>
-              </button>
-            ))
+            <>
+              {cvs.length === 0 && <p className="self-center text-sm text-slate-500">No CVs uploaded yet.</p>}
+              {cvs.map((cv) => (
+                <button
+                  key={cv.id}
+                  type="button"
+                  onClick={() => setSelectedId(cv.id)}
+                  title={cv.fileName}
+                  className="shrink-0 rounded-lg border border-teal-600/30 bg-white px-3 py-1.5 text-left shadow-sm hover:border-teal-600"
+                >
+                  <span className="flex items-center gap-1 text-sm font-medium text-slate-900">
+                    <span className="max-w-48 truncate">{cv.fileName}</span>
+                    {cv.textExtractionStatus === 'failed' && (
+                      <span role="img" aria-label="Text could not be read" className="text-amber-600">
+                        ⚠
+                      </span>
+                    )}
+                    {cv.isPrimary && (
+                      <span role="img" aria-label="Primary CV" className="text-amber-500">
+                        ★
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-xs text-slate-500">{formatDate(cv.uploadedAt)}</span>
+                </button>
+              ))}
+              {!atLimit && (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  className="shrink-0 rounded-lg border border-dashed border-teal-600 px-3 py-1.5 text-sm font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-60"
+                >
+                  {uploading ? 'Uploading...' : '+ Upload CV'}
+                </button>
+              )}
+            </>
           )}
         </div>
-
-        {cvs.length > 0 && (
-          <Link
-            to="/evaluate"
-            className="shrink-0 rounded-lg bg-linear-to-br from-cyan-500 to-teal-600 px-4 py-2 font-semibold text-white hover:opacity-90"
-          >
-            Evaluate my CV
-          </Link>
-        )}
 
         <input
           ref={fileInputRef}
@@ -140,16 +142,24 @@ function CvBar() {
           onChange={handleFileChange}
           className="hidden"
         />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading || atLimit}
-          title={atLimit ? `You can store up to ${MAX_CVS} CVs` : undefined}
-          className="shrink-0 rounded-lg border border-teal-600 px-4 py-2 font-semibold text-teal-700 hover:bg-teal-50 disabled:opacity-60"
-        >
-          {uploading ? 'Uploading...' : 'Upload CV'}
-        </button>
       </div>
+
+      {atLimit && (
+        <p className="mt-2 text-sm text-slate-500">
+          You've reached the {MAX_CVS}-CV limit. Delete one to upload another.
+        </p>
+      )}
+
+      {cvs.length > 0 && (
+        <div className="mt-3">
+          <Link
+            to="/evaluate"
+            className="inline-block rounded-lg bg-linear-to-br from-cyan-500 to-teal-600 px-4 py-2 font-semibold text-white hover:opacity-90"
+          >
+            Evaluate my CV
+          </Link>
+        </div>
+      )}
 
       {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       {notice && <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</p>}
