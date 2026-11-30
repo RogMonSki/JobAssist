@@ -38,7 +38,7 @@ function EditableRow({ dirty, onSave, onCancel, children }: EditableRowProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="py-4">
+    <form onSubmit={handleSubmit} onChange={() => setError(null)} className="py-4">
       <fieldset disabled={saving}>{children}</fieldset>
       {dirty && (
         <div className="mt-3 flex gap-2">

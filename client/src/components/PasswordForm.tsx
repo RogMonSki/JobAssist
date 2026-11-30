@@ -49,7 +49,7 @@ function PasswordForm({ username }: { username: string }) {
       <h2 className="font-semibold text-slate-900">Change password</h2>
       <p className="mt-1 text-sm text-slate-600">Changing your password signs you out on every other device.</p>
 
-      <form onSubmit={handleSubmit} className="mt-4">
+      <form onSubmit={handleSubmit} onChange={() => setError(null)} className="mt-4">
         <input type="text" autoComplete="username" value={username} readOnly hidden />
         <fieldset disabled={saving} className="space-y-4">
           <div>

@@ -39,7 +39,10 @@ function JobDescriptionPanel({ application, onChange }: JobDescriptionPanelProps
           <div className="mt-2">
             <textarea
               value={draft}
-              onChange={(event) => setDraft(event.target.value)}
+              onChange={(event) => {
+                setDraft(event.target.value)
+                setError(null)
+              }}
               disabled={saving}
               rows={10}
               aria-label="Job description"

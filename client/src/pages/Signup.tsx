@@ -43,6 +43,7 @@ function Signup() {
       <main className="flex flex-1 items-center justify-center px-6 py-12">
         <form
           onSubmit={handleSubmit}
+          onChange={() => setError(null)}
           className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm"
         >
           <h1 className="text-2xl font-bold text-slate-900">Sign up</h1>
