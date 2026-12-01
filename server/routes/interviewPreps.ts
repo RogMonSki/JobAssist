@@ -2,7 +2,7 @@ import express from 'express'
 import rateLimit from 'express-rate-limit'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { prepareForInterview, type InterviewGuidance } from '../llm.js'
+import { prepareForInterview, type InterviewGuidance } from '../adapters/llm.js'
 import { parseId, parseIdValue } from './params.js'
 
 const router = express.Router()

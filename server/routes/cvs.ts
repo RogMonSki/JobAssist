@@ -4,8 +4,8 @@ import rateLimit from 'express-rate-limit'
 import type { PoolClient } from 'pg'
 import pool, { withTransaction } from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { analyseCv, type CvExtraction } from '../llm.js'
-import { syncCvSkills } from '../skills.js'
+import { analyseCv, type CvExtraction } from '../adapters/llm.js'
+import { syncCvSkills } from '../services/skills.js'
 import {
   MAX_CV_BYTES,
   CvParseError,
@@ -13,7 +13,7 @@ import {
   extractCvText,
   sanitiseFileName,
   type CvMimeType,
-} from '../cvFiles.js'
+} from '../adapters/cvFiles.js'
 import { parseId } from './params.js'
 
 const router = express.Router()

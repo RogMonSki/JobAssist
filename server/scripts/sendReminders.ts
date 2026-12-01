@@ -1,8 +1,8 @@
 import { parseArgs } from 'node:util'
 import config from '../config.js'
 import pool from '../db.js'
-import { sendEmail } from '../mailer.js'
-import { runReminders, type ReminderDigest } from '../reminders.js'
+import { sendEmail } from '../adapters/mailer.js'
+import { runReminders, type ReminderDigest } from '../services/reminders.js'
 
 function parseNow(value: string | undefined): Date {
   if (value === undefined) {

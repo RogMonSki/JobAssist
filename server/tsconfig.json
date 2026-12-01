@@ -11,6 +11,6 @@
     "outDir": "dist",
     "rootDir": "."
   },
-  "include": ["*.ts", "routes/**/*.ts", "middleware/**/*.ts", "scripts/**/*.ts", "types/**/*.ts"],
+  "include": ["*.ts", "adapters/**/*.ts", "services/**/*.ts", "routes/**/*.ts", "middleware/**/*.ts", "scripts/**/*.ts", "types/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

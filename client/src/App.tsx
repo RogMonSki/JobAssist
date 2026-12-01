@@ -6,7 +6,7 @@ import Dashboard from './pages/Dashboard'
 import Evaluate from './pages/Evaluate'
 import InterviewPrep from './pages/InterviewPrep'
 import Account from './pages/Account'
-import ProtectedRoute from './components/ProtectedRoute'
+import ProtectedRoute from './components/layout/ProtectedRoute'
 
 function App() {
   return (

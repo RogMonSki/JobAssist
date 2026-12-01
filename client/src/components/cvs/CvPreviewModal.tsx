@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import Modal from './Modal'
-import ConfirmDialog from './ConfirmDialog'
-import { apiRequest } from '../api'
-import type { Cv } from '../types'
+import Modal from '../ui/Modal'
+import ConfirmDialog from '../ui/ConfirmDialog'
+import { apiRequest } from '../../api'
+import type { Cv } from '../../types'
 
 interface CvPreviewModalProps {
   cv: Cv

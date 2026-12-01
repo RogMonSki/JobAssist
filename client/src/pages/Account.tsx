@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import AccountDetails from '../components/AccountDetails'
-import PasswordForm from '../components/PasswordForm'
-import ConfirmDialog from '../components/ConfirmDialog'
+import Navbar from '../components/layout/Navbar'
+import AccountDetails from '../components/account/AccountDetails'
+import PasswordForm from '../components/account/PasswordForm'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { useAuth } from '../context/useAuth'
 
 function Account() {

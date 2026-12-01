@@ -1,7 +1,7 @@
 import { useState, type ReactNode, type SubmitEvent } from 'react'
-import { useAuth } from '../context/useAuth'
-import { useUsernameAvailability } from '../hooks/useUsernameAvailability'
-import type { User } from '../types'
+import { useAuth } from '../../context/useAuth'
+import { useUsernameAvailability } from '../../hooks/useUsernameAvailability'
+import type { User } from '../../types'
 import UsernameStatus from './UsernameStatus'
 
 const INPUT_CLASSES =

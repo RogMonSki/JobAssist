@@ -1,5 +1,5 @@
-import { formatPercent } from '../format'
-import type { SourceStats } from '../types'
+import { formatPercent } from '../../format'
+import type { SourceStats } from '../../types'
 
 interface SourceTableProps {
   sources: SourceStats[]

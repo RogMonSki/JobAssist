@@ -15,7 +15,7 @@ import {
   passwordProblem,
   toPublicUser,
   type UserRow,
-} from '../users.js'
+} from '../services/users.js'
 
 const router = express.Router()
 

@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg'
-import type { CvExtraction, JdExtraction } from './llm.js'
+import type { CvExtraction, JdExtraction } from '../adapters/llm.js'
 
 export interface NormalisedSkill {
   key: string

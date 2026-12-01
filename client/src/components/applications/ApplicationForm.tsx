@@ -1,6 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
-import { apiRequest } from '../api'
-import { STATUSES, type Application, type ApplicationInput } from '../types'
+import { apiRequest } from '../../api'
+import { STATUSES, type Application, type ApplicationInput } from '../../types'
 
 interface ApplicationFormProps {
   initial?: Application

@@ -2,8 +2,8 @@ import express from 'express'
 import rateLimit from 'express-rate-limit'
 import pool, { withTransaction } from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { analyseJobDescription, type JdExtraction } from '../llm.js'
-import { syncApplicationSkills } from '../skills.js'
+import { analyseJobDescription, type JdExtraction } from '../adapters/llm.js'
+import { syncApplicationSkills } from '../services/skills.js'
 import { parseId } from './params.js'
 
 const router = express.Router()

@@ -1,4 +1,4 @@
-import type { CvEvaluation } from '../types'
+import type { CvEvaluation } from '../../types'
 
 interface EvaluationResultProps {
   evaluation: CvEvaluation

@@ -1,4 +1,4 @@
-import type { UsernameAvailability } from '../hooks/useUsernameAvailability'
+import type { UsernameAvailability } from '../../hooks/useUsernameAvailability'
 
 const MESSAGES: Record<UsernameAvailability, { text: string; className: string }> = {
   idle: { text: '', className: '' },

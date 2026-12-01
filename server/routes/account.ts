@@ -13,7 +13,7 @@ import {
   toPublicUser,
   type AccountUpdate,
   type UserRow,
-} from '../users.js'
+} from '../services/users.js'
 
 const router = express.Router()
 router.use(requireAuth)

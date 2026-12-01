@@ -2,8 +2,8 @@ import express from 'express'
 import rateLimit from 'express-rate-limit'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { evaluateCv, type CvEvaluation } from '../llm.js'
-import { getSkillGap, type EvidenceTier, type SkillGap } from '../skillGap.js'
+import { evaluateCv, type CvEvaluation } from '../adapters/llm.js'
+import { getSkillGap, type EvidenceTier, type SkillGap } from '../services/skillGap.js'
 import { parseId, parseIdValue } from './params.js'
 
 const router = express.Router()

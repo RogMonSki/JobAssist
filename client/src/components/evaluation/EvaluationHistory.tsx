@@ -1,5 +1,5 @@
-import { evidenceLabel, formatDateTime } from '../format'
-import type { Evaluation } from '../types'
+import { evidenceLabel, formatDateTime } from '../../format'
+import type { Evaluation } from '../../types'
 import EvaluationResult from './EvaluationResult'
 import SkillGapTable from './SkillGapTable'
 

@@ -1,5 +1,5 @@
-import { formatDateTime } from '../format'
-import type { InterviewPrep } from '../types'
+import { formatDateTime } from '../../format'
+import type { InterviewPrep } from '../../types'
 import PrepGuidance from './PrepGuidance'
 
 interface PrepHistoryProps {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { apiRequest } from '../api'
-import { STATUSES, type Application } from '../types'
+import { apiRequest } from '../../api'
+import { STATUSES, type Application } from '../../types'
 
 interface StatusSelectProps {
   application: Application

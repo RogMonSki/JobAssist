@@ -1,6 +1,6 @@
 import Groq from 'groq-sdk'
-import config from './config.js'
-import type { EvidenceTier, SkillGapRow } from './skillGap.js'
+import config from '../config.js'
+import type { EvidenceTier, SkillGapRow } from '../services/skillGap.js'
 
 export interface JdExtraction {
   requiredSkills: string[]

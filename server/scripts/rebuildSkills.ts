@@ -1,11 +1,11 @@
 import pool, { withTransaction } from '../db.js'
-import type { CvExtraction, JdExtraction } from '../llm.js'
+import type { CvExtraction, JdExtraction } from '../adapters/llm.js'
 import {
   applyCuratedNames,
   deleteUnusedSkills,
   syncApplicationSkills,
   syncCvSkills,
-} from '../skills.js'
+} from '../services/skills.js'
 
 async function rebuild() {
   await withTransaction(async (client) => {

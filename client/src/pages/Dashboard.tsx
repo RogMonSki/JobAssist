@@ -1,17 +1,17 @@
 import { Fragment, lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import Modal from '../components/Modal'
-import ConfirmDialog from '../components/ConfirmDialog'
-import ApplicationForm from '../components/ApplicationForm'
-import StatusSelect from '../components/StatusSelect'
-import JobDescriptionPanel from '../components/JobDescriptionPanel'
-import CvBar from '../components/CvBar'
+import Navbar from '../components/layout/Navbar'
+import Modal from '../components/ui/Modal'
+import ConfirmDialog from '../components/ui/ConfirmDialog'
+import ApplicationForm from '../components/applications/ApplicationForm'
+import StatusSelect from '../components/applications/StatusSelect'
+import JobDescriptionPanel from '../components/applications/JobDescriptionPanel'
+import CvBar from '../components/cvs/CvBar'
 import { apiRequest } from '../api'
 import { useAuth } from '../context/useAuth'
 import type { Application } from '../types'
 
-const StatsPanel = lazy(() => import('../components/StatsPanel'))
+const StatsPanel = lazy(() => import('../components/stats/StatsPanel'))
 
 function Dashboard() {
   const { user } = useAuth()

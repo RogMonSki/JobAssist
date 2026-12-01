@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { apiRequest } from '../api'
+import { apiRequest } from '../../api'
 import CvPreviewModal from './CvPreviewModal'
-import type { Cv } from '../types'
+import type { Cv } from '../../types'
 
 const MAX_CV_BYTES = 5 * 1024 * 1024
 const MAX_CVS = 10

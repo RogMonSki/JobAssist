@@ -1,6 +1,6 @@
 import StatTile from './StatTile'
-import { formatDays, pluralise } from '../format'
-import type { Stats } from '../types'
+import { formatDays, pluralise } from '../../format'
+import type { Stats } from '../../types'
 
 interface StageTimingsProps {
   stageDurations: Stats['stageDurations']

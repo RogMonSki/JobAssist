@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import ChartViewToggle from './ChartViewToggle'
-import { CHART_COLORS } from '../chartTheme'
-import { formatWeek, pluralise } from '../format'
-import type { WeeklyCount } from '../types'
+import { CHART_COLORS } from '../../chartTheme'
+import { formatWeek, pluralise } from '../../format'
+import type { WeeklyCount } from '../../types'
 
 interface ActivityChartProps {
   weeks: WeeklyCount[]

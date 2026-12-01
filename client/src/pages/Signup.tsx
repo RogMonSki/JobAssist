@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import Navbar from '../components/Navbar'
-import UsernameStatus from '../components/UsernameStatus'
+import Navbar from '../components/layout/Navbar'
+import UsernameStatus from '../components/account/UsernameStatus'
 import { useAuth } from '../context/useAuth'
 import { useUsernameAvailability } from '../hooks/useUsernameAvailability'
 

@@ -1,7 +1,7 @@
 import express from 'express'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
-import { getStats } from '../stats.js'
+import { getStats } from '../services/stats.js'
 
 const router = express.Router()
 router.use(requireAuth)

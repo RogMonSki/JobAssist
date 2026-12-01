@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { apiRequest } from '../api'
-import type { Application } from '../types'
+import { apiRequest } from '../../api'
+import type { Application } from '../../types'
 
 interface JobDescriptionPanelProps {
   application: Application

@@ -1,6 +1,6 @@
-import { CHART_COLORS } from '../chartTheme'
-import { formatPercent, pluralise } from '../format'
-import type { PipelineStage, Stats } from '../types'
+import { CHART_COLORS } from '../../chartTheme'
+import { formatPercent, pluralise } from '../../format'
+import type { PipelineStage, Stats } from '../../types'
 
 interface ApplicationFunnelProps {
   funnel: Stats['funnel']

@@ -1,4 +1,4 @@
-import type { SkillGap } from '../types'
+import type { SkillGap } from '../../types'
 
 interface SkillGapTableProps {
   gap: SkillGap

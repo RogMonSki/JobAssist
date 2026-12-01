@@ -5,9 +5,9 @@ import ApplicationFunnel from './ApplicationFunnel'
 import StageTimings from './StageTimings'
 import SourceTable from './SourceTable'
 import ActivityChart from './ActivityChart'
-import { apiRequest } from '../api'
-import { formatPercent, formatYears, pluralise } from '../format'
-import type { Application, Stats } from '../types'
+import { apiRequest } from '../../api'
+import { formatPercent, formatYears, pluralise } from '../../format'
+import type { Application, Stats } from '../../types'
 
 interface StatsPanelProps {
   applications: Application[]

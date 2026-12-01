@@ -1,8 +1,8 @@
 import cron from 'node-cron'
 import config from './config.js'
 import pool from './db.js'
-import { sendEmail } from './mailer.js'
-import { runReminders } from './reminders.js'
+import { sendEmail } from './adapters/mailer.js'
+import { runReminders } from './services/reminders.js'
 
 const REMINDER_TIMEZONE = 'Europe/London'
 

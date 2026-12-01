@@ -1,4 +1,4 @@
-import type { InterviewGuidance } from '../types'
+import type { InterviewGuidance } from '../../types'
 
 interface PrepGuidanceProps {
   guidance: InterviewGuidance

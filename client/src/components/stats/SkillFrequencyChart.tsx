@@ -12,9 +12,9 @@ import {
 } from 'recharts'
 import type { BarShapeProps } from 'recharts'
 import ChartViewToggle from './ChartViewToggle'
-import { CHART_COLORS } from '../chartTheme'
-import { pluralise } from '../format'
-import type { SkillFrequency } from '../types'
+import { CHART_COLORS } from '../../chartTheme'
+import { pluralise } from '../../format'
+import type { SkillFrequency } from '../../types'
 
 interface SkillFrequencyChartProps {
   skills: SkillFrequency[]

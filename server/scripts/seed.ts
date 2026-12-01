@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 import pool, { withTransaction } from '../db.js'
-import { syncApplicationSkills } from '../skills.js'
+import { syncApplicationSkills } from '../services/skills.js'
 import { DEMO_APPLICATIONS, type DemoApplication } from './demoApplications.js'
 
 const TEST_USER = {

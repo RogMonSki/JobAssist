@@ -1,4 +1,4 @@
-import type { JdExtraction } from '../llm.js'
+import type { JdExtraction } from '../adapters/llm.js'
 
 export type Status = 'saved' | 'applied' | 'interview' | 'offer' | 'rejected'
 

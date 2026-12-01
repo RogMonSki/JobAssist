@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { apiRequest } from '../api'
+import { apiRequest } from '../../api'
 
 const MIN_PASSWORD_LENGTH = 8
 
