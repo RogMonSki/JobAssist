@@ -25,6 +25,27 @@ const authLimiter = rateLimit({
   message: { message: 'Too many attempts. Try again later.' },
 })
 
+const usernameCheckLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: { message: 'Too many checks. Try again later.' },
+})
+
+router.get('/username-available', usernameCheckLimiter, async (req, res) => {
+  const { username } = req.query
+  if (typeof username !== 'string' || !USERNAME_PATTERN.test(username)) {
+    return res.status(400).json({ message: USERNAME_RULES })
+  }
+
+  try {
+    const result = await pool.query('SELECT 1 FROM users WHERE LOWER(username) = LOWER($1)', [username])
+    res.json({ available: result.rows.length === 0 })
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ message: 'Could not check username' })
+  }
+})
+
 router.post('/signup', authLimiter, async (req, res) => {
   const { email, username, firstName, lastName, password } = req.body || {}
 

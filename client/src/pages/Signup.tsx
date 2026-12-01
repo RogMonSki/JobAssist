@@ -1,7 +1,9 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
+import UsernameStatus from '../components/UsernameStatus'
 import { useAuth } from '../context/useAuth'
+import { useUsernameAvailability } from '../hooks/useUsernameAvailability'
 
 function Signup() {
   const [firstName, setFirstName] = useState('')
@@ -15,6 +17,7 @@ function Signup() {
 
   const { signup } = useAuth()
   const navigate = useNavigate()
+  const usernameStatus = useUsernameAvailability(username)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -98,10 +101,12 @@ function Signup() {
             maxLength={30}
             pattern="[A-Za-z0-9_]+"
             title="Letters, numbers, and underscores only"
+            aria-describedby="username-status"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-200"
           />
+          <UsernameStatus id="username-status" status={usernameStatus} />
 
           <label htmlFor="email" className="mt-4 block text-sm font-medium text-slate-700">
             Email
@@ -149,7 +154,7 @@ function Signup() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || usernameStatus === 'taken'}
             className="mt-6 w-full rounded-lg bg-linear-to-br from-cyan-500 to-teal-600 px-4 py-2.5 font-semibold text-white hover:opacity-90 disabled:opacity-60"
           >
             {submitting ? 'Creating account...' : 'Sign up'}

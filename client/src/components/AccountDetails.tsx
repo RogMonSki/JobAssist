@@ -1,24 +1,27 @@
 import { useState, type ReactNode, type SubmitEvent } from 'react'
 import { useAuth } from '../context/useAuth'
+import { useUsernameAvailability } from '../hooks/useUsernameAvailability'
 import type { User } from '../types'
+import UsernameStatus from './UsernameStatus'
 
 const INPUT_CLASSES =
   'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-200 disabled:opacity-60'
 
 interface EditableRowProps {
   dirty: boolean
+  saveDisabled?: boolean
   onSave: () => Promise<void>
   onCancel: () => void
   children: ReactNode
 }
 
-function EditableRow({ dirty, onSave, onCancel, children }: EditableRowProps) {
+function EditableRow({ dirty, saveDisabled = false, onSave, onCancel, children }: EditableRowProps) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!dirty) {
+    if (!dirty || saveDisabled) {
       return
     }
     setSaving(true)
@@ -44,7 +47,7 @@ function EditableRow({ dirty, onSave, onCancel, children }: EditableRowProps) {
         <div className="mt-3 flex gap-2">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || saveDisabled}
             className="rounded-lg bg-linear-to-br from-cyan-500 to-teal-600 px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-60"
           >
             {saving ? 'Saving...' : 'Confirm'}
@@ -72,6 +75,7 @@ function AccountDetails({ user }: { user: User }) {
 
   const nameDirty = firstName.trim() !== user.firstName || lastName.trim() !== user.lastName
   const usernameDirty = username !== user.username
+  const usernameStatus = useUsernameAvailability(username, user.username)
 
   async function saveName() {
     const fields = { firstName: firstName.trim(), lastName: lastName.trim() }
@@ -122,6 +126,7 @@ function AccountDetails({ user }: { user: User }) {
 
       <EditableRow
         dirty={usernameDirty}
+        saveDisabled={usernameStatus === 'taken' || usernameStatus === 'invalid'}
         onSave={() => updateAccount({ username })}
         onCancel={() => setUsername(user.username)}
       >
@@ -132,11 +137,16 @@ function AccountDetails({ user }: { user: User }) {
           id="account-username"
           autoComplete="username"
           required
+          minLength={3}
           maxLength={30}
+          pattern="[A-Za-z0-9_]+"
+          title="Letters, numbers, and underscores only"
+          aria-describedby="account-username-status"
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           className={INPUT_CLASSES}
         />
+        <UsernameStatus id="account-username-status" status={usernameStatus} />
       </EditableRow>
 
       <div className="py-4">
