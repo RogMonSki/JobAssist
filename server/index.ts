@@ -14,6 +14,11 @@ import { startReminderSchedule } from './reminderSchedule.js'
 
 const app = express()
 
+if (config.isProd) {
+  // Railway's edge proxy is the single hop in front of the app; req.ip comes from its X-Forwarded-For entry.
+  app.set('trust proxy', 1)
+}
+
 app.use(express.json())
 app.use(cookieParser())
 
