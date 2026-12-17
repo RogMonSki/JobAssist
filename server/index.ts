@@ -1,5 +1,5 @@
+import path from 'node:path'
 import express from 'express'
-import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import config from './config.js'
 import healthRouter from './routes/health.js'
@@ -14,7 +14,6 @@ import { startReminderSchedule } from './reminderSchedule.js'
 
 const app = express()
 
-app.use(cors())
 app.use(express.json())
 app.use(cookieParser())
 
@@ -26,6 +25,23 @@ app.use('/api/cvs', cvsRouter)
 app.use('/api/evaluations', evaluationsRouter)
 app.use('/api/interview-preps', interviewPrepsRouter)
 app.use('/api/stats', statsRouter)
+
+app.use('/api', (_req, res) => {
+  res.status(404).json({ message: 'Not found' })
+})
+
+if (config.isProd) {
+  const clientDist = path.resolve(import.meta.dirname, '../../client/dist')
+
+  app.use(
+    '/assets',
+    express.static(path.join(clientDist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false })
+  )
+  app.use(express.static(clientDist))
+  app.get('/{*splat}', (_req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'))
+  })
+}
 
 app.listen(config.port, () => console.log(`Server running on port ${config.port}`))
 
