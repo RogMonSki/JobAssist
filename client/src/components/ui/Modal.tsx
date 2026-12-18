@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type SyntheticEvent } from 'react'
 
 interface ModalProps {
   title: ReactNode
@@ -9,31 +9,70 @@ interface ModalProps {
 
 const SIZE_CLASSES = {
   md: 'max-w-md',
-  xl: 'max-w-4xl max-h-[90vh] overflow-y-auto',
+  xl: 'max-w-4xl',
 }
 
 function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+  const pressStartedOnBackdrop = useRef(false)
+  const titleId = useId()
+
   useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        onClose()
+    const dialog = dialogRef.current
+    if (!dialog) {
+      return
+    }
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    dialog.showModal()
+    dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()
+
+    return () => {
+      dialog.close()
+      if (opener?.isConnected) {
+        opener.focus()
       }
     }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  }, [])
+
+  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    event.preventDefault()
+    onClose()
+  }
+
+  // Browsers may close a modal dialog without a cancelable `cancel` event (e.g. Escape pressed twice
+  // without user activation). React decides whether the dialog exists, so reopen it if it's still mounted.
+  // A `close` event that arrives while the dialog is open again is the late echo of a close() call made
+  // by the effect cleanup (StrictMode re-runs effects in dev) and is ignored.
+  function handleNativeClose() {
+    const dialog = dialogRef.current
+    if (!dialog || dialog.open) {
+      return
+    }
+    onClose()
+    dialog.showModal()
+  }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4"
-      onClick={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={handleCancel}
+      onClose={handleNativeClose}
+      onPointerDown={(event) => {
+        pressStartedOnBackdrop.current = event.target === event.currentTarget
+      }}
+      onClick={(event) => {
+        if (pressStartedOnBackdrop.current && event.target === event.currentTarget) {
+          onClose()
+        }
+      }}
+      className={`m-auto w-[calc(100%-2rem)] ${SIZE_CLASSES[size]} overflow-hidden rounded-xl bg-white p-0 shadow-lg backdrop:bg-slate-900/50`}
     >
-      <div
-        className={`w-full ${SIZE_CLASSES[size]} rounded-xl bg-white p-6 shadow-lg`}
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="max-h-[90vh] overflow-y-auto p-6">
         <div className="flex items-center justify-between">
-          <h2 className="flex min-w-0 items-center gap-2 text-xl font-bold text-slate-900">{title}</h2>
+          <h2 id={titleId} className="flex min-w-0 items-center gap-2 text-xl font-bold text-slate-900">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -45,7 +84,7 @@ function Modal({ title, onClose, children, size = 'md' }: ModalProps) {
         </div>
         <div className="mt-4">{children}</div>
       </div>
-    </div>
+    </dialog>
   )
 }
 

@@ -118,7 +118,7 @@ function CvPreviewModal({ cv, onClose, onUpdated, onDeleted }: CvPreviewModalPro
 
   return (
     <>
-      <Modal title={title} onClose={confirmingDelete ? () => {} : onClose} size="xl">
+      <Modal title={title} onClose={onClose} size="xl">
         {cv.mimeType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ? (
           <DocxPreview cvId={cv.id} />
         ) : (
