@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
+import PageTitle from '../components/layout/PageTitle'
 import AccountDetails from '../components/account/AccountDetails'
 import PasswordForm from '../components/account/PasswordForm'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
@@ -31,6 +32,7 @@ function Account() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PageTitle page="Account" />
       <Navbar />
 
       <main className="mx-auto w-full max-w-2xl space-y-6 p-8">

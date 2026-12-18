@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
+import PageTitle from '../components/layout/PageTitle'
 import { useAuth } from '../context/useAuth'
 
 function Login() {
@@ -28,6 +29,7 @@ function Login() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PageTitle page="Log in" />
       <Navbar />
 
       <main className="flex flex-1 items-center justify-center px-6 py-12">

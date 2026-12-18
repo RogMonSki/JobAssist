@@ -13,8 +13,9 @@ function Navbar() {
   return (
     <nav className="sticky top-0 z-20 border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <Link to="/" className="text-xl font-bold text-cyan-600">
-          Job App Assistant
+        <Link to="/" className="flex items-center gap-2 text-xl font-bold text-cyan-600">
+          <img src="/favicon.svg" alt="" width={28} height={28} />
+          JobAssist
         </Link>
 
         {user ? (

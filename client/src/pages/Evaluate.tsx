@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
+import PageTitle from '../components/layout/PageTitle'
 import SkillGapTable from '../components/evaluation/SkillGapTable'
 import EvaluationResult from '../components/evaluation/EvaluationResult'
 import EvaluationHistory from '../components/evaluation/EvaluationHistory'
@@ -117,6 +118,7 @@ function Evaluate() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PageTitle page="Evaluate CV" />
       <Navbar />
 
       <main className="mx-auto w-full max-w-4xl space-y-6 p-8">

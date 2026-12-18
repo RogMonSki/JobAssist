@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
+import PageTitle from '../components/layout/PageTitle'
 import FeatureCard from '../components/home/FeatureCard'
 import Footer from '../components/layout/Footer'
 import { useAuth } from '../context/useAuth'
@@ -36,6 +37,7 @@ function Home() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PageTitle />
       <Navbar />
 
       <main className="flex-1">

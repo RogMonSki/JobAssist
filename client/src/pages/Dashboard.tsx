@@ -1,6 +1,7 @@
 import { Fragment, lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
+import PageTitle from '../components/layout/PageTitle'
 import Modal from '../components/ui/Modal'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import ApplicationForm from '../components/applications/ApplicationForm'
@@ -66,6 +67,7 @@ function Dashboard() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PageTitle page="Dashboard" />
       <Navbar />
 
       <div className="p-8">

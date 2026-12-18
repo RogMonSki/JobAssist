@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
+import PageTitle from '../components/layout/PageTitle'
 import PrepGuidance from '../components/interviewPrep/PrepGuidance'
 import PrepHistory from '../components/interviewPrep/PrepHistory'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
@@ -70,6 +71,7 @@ function InterviewPrep() {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <PageTitle page="Interview prep" />
       <Navbar />
 
       <main className="mx-auto w-full max-w-4xl space-y-6 p-8">
