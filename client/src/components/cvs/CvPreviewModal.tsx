@@ -168,13 +168,6 @@ function CvPreviewModal({ cv, onClose, onUpdated, onDeleted }: CvPreviewModalPro
             Delete
           </button>
         </div>
-
-        <div className="mt-4">
-          <h3 className="font-semibold text-slate-900">Debug: extracted JSON</h3>
-          <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">
-            {JSON.stringify(cv.skillsExtraction, null, 2)}
-          </pre>
-        </div>
       </Modal>
 
       {confirmingDelete && (

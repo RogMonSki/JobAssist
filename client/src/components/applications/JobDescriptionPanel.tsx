@@ -105,13 +105,6 @@ function JobDescriptionPanel({ application, onChange }: JobDescriptionPanelProps
       )}
 
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-
-      <div>
-        <h3 className="font-semibold">Debug: extracted JSON</h3>
-        <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-black/50 p-3 text-xs">
-          {JSON.stringify(application.jdExtraction, null, 2)}
-        </pre>
-      </div>
     </div>
   )
 }

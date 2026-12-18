@@ -2,6 +2,7 @@ import path from 'node:path'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import config from './config.js'
+import pool from './db.js'
 import healthRouter from './routes/health.js'
 import authRouter from './routes/auth.js'
 import accountRouter from './routes/account.js'
@@ -48,6 +49,37 @@ if (config.isProd) {
   })
 }
 
-app.listen(config.port, () => console.log(`Server running on port ${config.port}`))
+const server = app.listen(config.port, () => console.log(`Server running on port ${config.port}`))
+const reminderSchedule = startReminderSchedule()
 
-startReminderSchedule()
+const SHUTDOWN_TIMEOUT_MS = 10_000
+let shuttingDown = false
+
+async function shutdown(signal: NodeJS.Signals): Promise<void> {
+  if (shuttingDown) {
+    return
+  }
+  shuttingDown = true
+  console.log(`${signal} received, shutting down`)
+
+  setTimeout(() => {
+    console.error(`Shutdown took longer than ${SHUTDOWN_TIMEOUT_MS} ms, forcing exit`)
+    process.exit(1)
+  }, SHUTDOWN_TIMEOUT_MS).unref()
+
+  try {
+    await Promise.all([
+      new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+      reminderSchedule?.stop(),
+    ])
+    await pool.end()
+    console.log('Shutdown complete')
+    process.exit(0)
+  } catch (err) {
+    console.error('Error during shutdown', err)
+    process.exit(1)
+  }
+}
+
+process.on('SIGTERM', (signal) => void shutdown(signal))
+process.on('SIGINT', (signal) => void shutdown(signal))
