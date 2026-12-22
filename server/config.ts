@@ -62,4 +62,5 @@ export default {
   reminderCron: process.env.REMINDER_CRON || '0 9 * * *',
   remindersScheduleEnabled: process.env.REMINDERS_SCHEDULE_ENABLED !== 'false',
   isProd: process.env.NODE_ENV === 'production',
+  clientIpHeader: process.env.CLIENT_IP_HEADER?.trim() || null,
 }

@@ -1,7 +1,8 @@
-import express from 'express'
+import express, { type Request } from 'express'
 import bcrypt from 'bcrypt'
-import rateLimit from 'express-rate-limit'
+import rateLimit, { ipKeyGenerator } from 'express-rate-limit'
 import { DatabaseError } from 'pg'
+import config from '../config.js'
 import pool from '../db.js'
 import requireAuth from '../middleware/requireAuth.js'
 import { clearAuthCookie, setAuthCookie, signToken } from '../session.js'
@@ -19,15 +20,23 @@ import {
 
 const router = express.Router()
 
+// CLIENT_IP_HEADER must only be set behind a proxy that overwrites that header on every request; otherwise clients can choose their own key.
+function clientIpKey(req: Request): string {
+  const proxied = config.clientIpHeader ? req.get(config.clientIpHeader) : undefined
+  return ipKeyGenerator(proxied ?? req.ip ?? '')
+}
+
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  keyGenerator: clientIpKey,
   message: { message: 'Too many attempts. Try again later.' },
 })
 
 const usernameCheckLimiter = rateLimit({
   windowMs: 60 * 1000,
   max: 60,
+  keyGenerator: clientIpKey,
   message: { message: 'Too many checks. Try again later.' },
 })
 
