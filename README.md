@@ -109,7 +109,7 @@ The unit tests cover the pure logic in `server/services/`: skill normalisation, 
 - **LLM output varies.** The same job description can yield a slightly different skill list on different runs, and the advice can be generic. The prompts would benefit from tuning against more real job descriptions.
 - **No email verification or password reset.** Email addresses can't be changed after sign-up.
 - **Timings use the date a status was changed in the app**, so applications entered after the fact skew the stage statistics.
-- **Reminders go out at 09:00 UK time for everyone**; users have no time zone setting. The schedule runs inside the server process, so on the live demo, which sleeps when idle, it only fires if the server happens to be awake at 09:00. An always-on host, or an external scheduler calling the server, would fix that.
+- **Reminders go out at the same time for everyone**; users have no time zone setting. On the live demo they run as a separate Railway cron job at 09:00 UTC (10:00 during British Summer Time), so they don't depend on the sleeping web server being awake.
 - **CV files are stored in PostgreSQL** (`BYTEA`). That's fine at this scale; moving to object storage would only touch `server/adapters/cvFiles.ts`.
 
 ## About
