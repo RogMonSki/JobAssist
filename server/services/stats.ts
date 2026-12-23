@@ -45,8 +45,32 @@ function toTiming(days: number[]): StageTiming {
   return { medianDays: median(days), sampleSize: days.length }
 }
 
+function stageIndex(status: Status): number {
+  return PIPELINE.findIndex((stage) => stage === status)
+}
+
 function highestStageIndex(events: StatusEvent[]): number {
-  return Math.max(0, ...events.map((event) => PIPELINE.findIndex((stage) => stage === event.status)))
+  return Math.max(0, ...events.map((event) => stageIndex(event.status)))
+}
+
+// Moving an application back to an earlier stage undoes the later stages and any rejection.
+// The stage it returns to keeps its original date.
+function effectiveHistory(events: StatusEvent[]): StatusEvent[] {
+  const kept: StatusEvent[] = []
+
+  for (const event of events) {
+    if (event.status !== 'rejected') {
+      let last = kept.at(-1)
+      while (last && (last.status === 'rejected' || stageIndex(last.status) > stageIndex(event.status))) {
+        kept.pop()
+        last = kept.at(-1)
+      }
+    }
+    if (kept.at(-1)?.status !== event.status) {
+      kept.push(event)
+    }
+  }
+  return kept
 }
 
 function zeroCounts(): Record<Stage, number> {
@@ -66,7 +90,8 @@ export function summariseStatusHistory(histories: StatusEvent[][], now: Date): S
   const stays: Record<TimedStage, number[]> = { saved: [], applied: [], interview: [] }
   let awaitingReply = 0
 
-  for (const events of histories) {
+  for (const history of histories) {
+    const events = effectiveHistory(history)
     const highest = highestStageIndex(events)
     for (const stage of PIPELINE.slice(0, highest + 1)) {
       funnel[stage] += 1
@@ -97,6 +122,44 @@ export function summariseStatusHistory(histories: StatusEvent[][], now: Date): S
     },
     awaitingReply,
   }
+}
+
+export interface TrackedApplication {
+  source: string | null
+  events: StatusEvent[]
+}
+
+function compareSources(a: SourceStats, b: SourceStats): number {
+  if (a.applications !== b.applications) {
+    return b.applications - a.applications
+  }
+  if (a.source === null || b.source === null) {
+    return Number(a.source === null) - Number(b.source === null)
+  }
+  return a.source.localeCompare(b.source)
+}
+
+export function summariseSources(applications: TrackedApplication[]): SourceStats[] {
+  const bySource = new Map<string, SourceStats>()
+
+  for (const { source, events } of applications) {
+    const name = source?.trim() || null
+    const key = name?.toLowerCase() ?? ''
+    const stats = bySource.get(key) ?? { source: name, applications: 0, applied: 0, replied: 0 }
+
+    const history = effectiveHistory(events)
+    const highest = highestStageIndex(history)
+    stats.applications += 1
+    if (highest >= stageIndex('applied')) {
+      stats.applied += 1
+      if (highest >= stageIndex('interview') || history.at(-1)?.status === 'rejected') {
+        stats.replied += 1
+      }
+    }
+    bySource.set(key, stats)
+  }
+
+  return [...bySource.values()].sort(compareSources)
 }
 
 export interface SkillFrequency {
@@ -138,9 +201,14 @@ type Db = Pick<Pool, 'query'>
 const TOP_SKILLS = 15
 const ACTIVITY_WEEKS = 12
 
-async function getStatusEvents(db: Db, userId: number): Promise<StatusEvent[][]> {
-  const result = await db.query<{ application_id: number; status: Status; changed_at: Date }>(
-    `SELECT sh.application_id, sh.status, sh.changed_at
+async function getTrackedApplications(db: Db, userId: number): Promise<TrackedApplication[]> {
+  const result = await db.query<{
+    application_id: number
+    source_website: string | null
+    status: Status
+    changed_at: Date
+  }>(
+    `SELECT sh.application_id, a.source_website, sh.status, sh.changed_at
      FROM status_history sh
      JOIN applications a ON a.id = sh.application_id
      WHERE a.user_id = $1
@@ -148,11 +216,11 @@ async function getStatusEvents(db: Db, userId: number): Promise<StatusEvent[][]>
     [userId]
   )
 
-  const byApplication = new Map<number, StatusEvent[]>()
+  const byApplication = new Map<number, TrackedApplication>()
   for (const row of result.rows) {
-    const events = byApplication.get(row.application_id) ?? []
-    events.push({ status: row.status, changedAt: row.changed_at })
-    byApplication.set(row.application_id, events)
+    const application = byApplication.get(row.application_id) ?? { source: row.source_website, events: [] }
+    application.events.push({ status: row.status, changedAt: row.changed_at })
+    byApplication.set(row.application_id, application)
   }
   return [...byApplication.values()]
 }
@@ -187,27 +255,6 @@ async function getExtractedApplicationCount(db: Db, userId: number): Promise<num
   return result.rows[0].count
 }
 
-async function getSourceStats(db: Db, userId: number): Promise<SourceStats[]> {
-  const result = await db.query<SourceStats>(
-    `SELECT MIN(NULLIF(btrim(a.source_website), '')) AS source,
-            COUNT(*)::int AS applications,
-            (COUNT(*) FILTER (WHERE h.reached_applied))::int AS applied,
-            (COUNT(*) FILTER (WHERE h.reached_applied AND h.got_reply))::int AS replied
-     FROM applications a
-     CROSS JOIN LATERAL (
-       SELECT COALESCE(bool_or(status IN ('applied', 'interview', 'offer')), false) AS reached_applied,
-              COALESCE(bool_or(status IN ('interview', 'offer', 'rejected')), false) AS got_reply
-       FROM status_history
-       WHERE application_id = a.id
-     ) h
-     WHERE a.user_id = $1
-     GROUP BY lower(btrim(COALESCE(a.source_website, '')))
-     ORDER BY applications DESC, source NULLS LAST`,
-    [userId]
-  )
-  return result.rows
-}
-
 async function getWeeklyApplications(db: Db, userId: number): Promise<WeeklyCount[]> {
   const result = await db.query<{ week_start: string; count: number }>(
     `WITH weeks AS (
@@ -223,7 +270,7 @@ async function getWeeklyApplications(db: Db, userId: number): Promise<WeeklyCoun
                  WHERE sh.application_id = a.id AND sh.status IN ('applied', 'interview', 'offer'))
               ) AS day
        FROM applications a
-       WHERE a.user_id = $1
+       WHERE a.user_id = $1 AND a.status <> 'saved'
      )
      SELECT w.week_start::text AS week_start, COUNT(d.day)::int AS count
      FROM weeks w
@@ -265,19 +312,22 @@ async function getExperienceStats(db: Db, userId: number): Promise<ExperienceSta
 }
 
 export async function getStats(db: Db, userId: number): Promise<Stats> {
-  const [histories, skills, extractedApplications, sources, weeklyApplications, experience] = await Promise.all([
-    getStatusEvents(db, userId),
+  const [applications, skills, extractedApplications, weeklyApplications, experience] = await Promise.all([
+    getTrackedApplications(db, userId),
     getSkillFrequency(db, userId),
     getExtractedApplicationCount(db, userId),
-    getSourceStats(db, userId),
     getWeeklyApplications(db, userId),
     getExperienceStats(db, userId),
   ])
 
+  const sources = summariseSources(applications)
   const sum = (pick: (source: SourceStats) => number) => sources.reduce((total, source) => total + pick(source), 0)
 
   return {
-    ...summariseStatusHistory(histories, new Date()),
+    ...summariseStatusHistory(
+      applications.map((application) => application.events),
+      new Date()
+    ),
     totals: {
       applications: sum((source) => source.applications),
       applied: sum((source) => source.applied),
