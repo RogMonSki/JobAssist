@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { apiRequest } from '../../api'
-import { STATUSES, type Application } from '../../types'
+import { STATUSES, type Application, type ApplicationStatus } from '../../types'
+import { appliedOnForStatus } from './appliedOn'
 
 interface StatusSelectProps {
   application: Application
@@ -12,13 +13,14 @@ function StatusSelect({ application, onChange }: StatusSelectProps) {
   const [error, setError] = useState<string | null>(null)
 
   async function handleChange(event: React.ChangeEvent<HTMLSelectElement>) {
-    const status = event.target.value
+    const status = event.target.value as ApplicationStatus
+    const appliedOn = appliedOnForStatus(status, application.appliedOn)
     setSaving(true)
     setError(null)
     try {
       const updated = await apiRequest<Application>(`/api/applications/${application.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({ status, appliedOn }),
       })
       onChange(updated)
     } catch (err) {

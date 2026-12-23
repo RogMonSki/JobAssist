@@ -41,7 +41,8 @@ Tracking applications in a spreadsheet works until you want to learn something f
 - **The LLM is never the source of truth for numbers.** Skill counts, evidence tiers (none / 1–4 / 5+ applications) and the gap table are deterministic and unit-tested. The model only writes prose around data it is given.
 - **One adapter per external service.** Groq, email and CV file storage each sit behind one module (`server/adapters/`), so switching provider touches one file. LLM replies are validated field by field from `unknown` before use.
 - **No database connection held during an LLM call.** Routes call the model first, then write the result in one short transaction.
-- **Status history as its own table.** The funnel, stage timings and reminders are all derived from `status_history`, not from a single `status` column.
+- **Status history as its own table.** The funnel, stage timings and reminders are all derived from `status_history`, not from a single `status` column. Moving an application back a stage takes it out of the later stages' statistics, without deleting any history.
+- **Account deletion in one statement.** Every user-owned table references `users` with `ON DELETE CASCADE`, so deleting an account (after re-entering the password) removes all of its data atomically.
 - **At-most-once reminders.** A run claims its rows with `UPDATE … WHERE reminder_sent_at IS NULL RETURNING`, so overlapping runs can't both send, and releases the claim if the email fails.
 - **One origin.** In production, Express serves the built React app as well as the API, so the auth cookie is first-party and no CORS is needed. In development, Vite proxies `/api` to Express.
 - **Accessible modals.** Dialogs use the native `<dialog>` element, so focus stays inside, the page behind is inert to screen readers, and focus returns to where it was.
@@ -96,7 +97,7 @@ podman run --rm --network host --env-file server/.env -e PORT=3101 jobassist   #
 ## Tests and checks
 
 ```bash
-cd server && npm test          # unit tests for the domain logic (39 tests, Node's built-in runner)
+cd server && npm test          # unit tests for the domain logic (47 tests, Node's built-in runner)
 cd server && npm run typecheck
 cd client && npm run typecheck && npm run lint && npm run build
 ```

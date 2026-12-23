@@ -1,10 +1,19 @@
 import { useState, type SubmitEvent } from 'react'
 import { apiRequest } from '../../api'
 import { STATUSES, type Application, type ApplicationInput } from '../../types'
+import { appliedOnForStatus } from './appliedOn'
 
 interface ApplicationFormProps {
   initial?: Application
   onSaved: (application: Application) => void
+}
+
+function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="ml-0.5 text-red-600">
+      *
+    </span>
+  )
 }
 
 function ApplicationForm({ initial, onSaved }: ApplicationFormProps) {
@@ -68,8 +77,13 @@ function ApplicationForm({ initial, onSaved }: ApplicationFormProps) {
         <p className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
       )}
 
+      <p aria-hidden="true" className="text-xs text-slate-500">
+        <span className="text-red-600">*</span> Required
+      </p>
+
       <label htmlFor="title" className={labelClasses}>
         Title
+        <RequiredMark />
       </label>
       <input
         id="title"
@@ -81,6 +95,7 @@ function ApplicationForm({ initial, onSaved }: ApplicationFormProps) {
 
       <label htmlFor="company" className={labelClasses}>
         Company
+        <RequiredMark />
       </label>
       <input
         id="company"
@@ -116,7 +131,11 @@ function ApplicationForm({ initial, onSaved }: ApplicationFormProps) {
       <select
         id="status"
         value={status}
-        onChange={(event) => setStatus(event.target.value as typeof status)}
+        onChange={(event) => {
+          const next = event.target.value as typeof status
+          setStatus(next)
+          setAppliedOn(appliedOnForStatus(next, appliedOn) ?? '')
+        }}
         className={`${inputClasses} capitalize`}
       >
         {STATUSES.map((s) => (

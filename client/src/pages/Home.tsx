@@ -14,9 +14,9 @@ const features = [
   },
   {
     icon: '🤖',
-    title: 'Paste a job description',
+    title: 'Know what each job asks for',
     description:
-      'AI pulls out the title, location, salary and required skills so you never retype a listing.',
+      'Paste a job description and AI picks out the required and nice-to-have skills, ready to compare with your CV.',
   },
   {
     icon: '🎯',
