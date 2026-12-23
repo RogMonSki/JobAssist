@@ -8,6 +8,7 @@ export interface AuthContextValue {
   login: (identifier: string, password: string) => Promise<void>
   logout: () => Promise<void>
   signOutEverywhere: () => Promise<void>
+  deleteAccount: (password: string) => Promise<void>
   updateAccount: (fields: AccountUpdate) => Promise<void>
 }
 

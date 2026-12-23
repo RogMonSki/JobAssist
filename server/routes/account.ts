@@ -29,7 +29,7 @@ const passwordLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
   keyGenerator: (req) => String(req.userId),
-  message: { message: 'Too many password change attempts. Try again later.' },
+  message: { message: 'Too many password attempts. Try again later.' },
 })
 
 router.patch('/', async (req, res) => {
@@ -137,6 +137,46 @@ router.post('/sign-out-everywhere', async (req, res) => {
   } catch (err) {
     console.error(err)
     res.status(500).json({ message: 'Could not sign out everywhere' })
+  }
+})
+
+router.post('/delete', passwordLimiter, async (req, res) => {
+  const body: unknown = req.body
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    !('password' in body) ||
+    typeof body.password !== 'string' ||
+    body.password === ''
+  ) {
+    return res.status(400).json({ message: 'Password is required' })
+  }
+
+  try {
+    const current = await pool.query<{ password_hash: string }>('SELECT password_hash FROM users WHERE id = $1', [
+      req.userId,
+    ])
+    const passwordHash = current.rows[0]?.password_hash
+    if (passwordHash === undefined) {
+      return res.status(401).json({ message: 'Not logged in' })
+    }
+    if (!(await bcrypt.compare(body.password, passwordHash))) {
+      return res.status(400).json({ message: 'Password is incorrect' })
+    }
+
+    const deleted = await pool.query('DELETE FROM users WHERE id = $1 AND password_hash = $2', [
+      req.userId,
+      passwordHash,
+    ])
+    if (deleted.rowCount === 0) {
+      return res.status(409).json({ message: 'Your password was changed elsewhere. Please try again.' })
+    }
+
+    clearAuthCookie(res)
+    res.status(204).end()
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ message: 'Could not delete account' })
   }
 })
 

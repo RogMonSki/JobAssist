@@ -3,15 +3,17 @@ import { Link } from 'react-router-dom'
 import Navbar from '../components/layout/Navbar'
 import PageTitle from '../components/layout/PageTitle'
 import AccountDetails from '../components/account/AccountDetails'
+import DeleteAccountDialog from '../components/account/DeleteAccountDialog'
 import PasswordForm from '../components/account/PasswordForm'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
 import { useAuth } from '../context/useAuth'
 
 function Account() {
-  const { user, updateAccount, signOutEverywhere } = useAuth()
+  const { user, updateAccount, signOutEverywhere, deleteAccount } = useAuth()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmingSignOut, setConfirmingSignOut] = useState(false)
+  const [deletingAccount, setDeletingAccount] = useState(false)
 
   if (!user) {
     return null
@@ -95,7 +97,25 @@ function Account() {
             Sign out everywhere
           </button>
         </section>
+
+        <section className="rounded-xl border border-red-200 bg-white p-6 shadow-sm">
+          <h2 className="font-semibold text-slate-900">Delete account</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Permanently deletes your account and all of its data. This can't be undone.
+          </p>
+          <button
+            type="button"
+            onClick={() => setDeletingAccount(true)}
+            className="mt-4 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+          >
+            Delete account
+          </button>
+        </section>
       </main>
+
+      {deletingAccount && (
+        <DeleteAccountDialog onConfirm={deleteAccount} onCancel={() => setDeletingAccount(false)} />
+      )}
 
       {confirmingSignOut && (
         <ConfirmDialog
